@@ -49,6 +49,9 @@
           準備好後，我們開始。
         </p>
         <p class="hint">約需 2 分鐘 · 完成後將顯示你的覺察階段</p>
+        <div class="name-box">
+          <input type="text" id="usernameInput" placeholder="輸入你的名字（可匿名）" />
+        </div>
         <button class="cta" onclick="startQuiz()">
           開始作答
           <span class="arrow">→</span>
@@ -157,11 +160,14 @@
   <script>
     let username = localStorage.getItem("quiz-username") || "";
 
-    function askUsername() {
-      if (!username) {
-        username = prompt("請輸入你的名字（可匿名）") || "anonymous";
-        localStorage.setItem("quiz-username", username);
-      }
+    function getUsername() {
+      const input = document.getElementById("usernameInput");
+      let name = input.value.trim();
+
+      if (!name) name = "anonymous";
+
+      localStorage.setItem("quiz-username", name);
+      return name;
     }
 
     const QUESTIONS = [
@@ -298,7 +304,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function startQuiz() {
-      askUsername();
+      username = getUsername();
       answers = [];
       current = 0;
       renderQuestion();
