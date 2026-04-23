@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>找到生命真正的主人 ｜ 交大領袖社</title>
+  <meta name="description" content="自我覺察 · 找到生命真正的主人 — 交大領袖社 4/23 社課" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="./css/index.css">
+</head>
+
+<body>
+
+  <a href="#" class="brand">交大領袖社<span class="dot"></span>NYCU</a>
+
+  <!-- 右上：日期時間 -->
+  <div class="clock" id="clock">
+    <div class="time" id="clockTime">--<span class="colon">:</span>--</div>
+    <div class="meta">
+      <span id="clockWeekday">---</span>
+      <span class="sep"></span>
+      <span id="clockDate">--.--</span>
+    </div>
+  </div>
+
+  <main class="stage">
+    <div class="inner">
+      <div class="orb" aria-hidden="true"></div>
+      <div class="eyebrow">A WORKSHOP ON SELF-AWARENESS</div>
+      <h1>找到生命真正的主人</h1>
+      <div class="subtitle">— find your true self —</div>
+
+      <div class="divider"></div>
+
+      <p class="lead">
+        時間管理、壓力調適、自我管理 ── 必定需要磨練。<br />
+        然而，當你覺得力不從心的時候，該怎麼辦呢？<br /><br />
+        <strong>答案，從認識自己身心開始。</strong>
+      </p>
+
+      <div>
+        <a href="quiz.html" class="cta" id="ctaQuiz">
+          開始自我覺察小測驗
+          <span class="arrow">→</span>
+        </a>
+      </div>
+
+      <div class="footer">青青草原 · 藍天白雲</div>
+    </div>
+  </main>
+
+  <!-- 右下：控制按鈕 -->
+  <div class="music-hint" id="musicHint">點任意處開啟背景音樂 ♪</div>
+  <div class="controls">
+    <button class="ctrl" id="musicToggle" title="播放/暫停背景音樂" aria-label="背景音樂">♪</button>
+    <button class="ctrl" id="themeToggle" title="切換白天/夜晚" aria-label="切換主題">☀</button>
+  </div>
+
+  <!-- 背景音樂 -->
+  <audio id="bgm" loop preload="auto">
+    <source src="bgm.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    /* ===== 主題系統 ===== */
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      document.getElementById("themeToggle").textContent = t === "day" ? "☀" : "☾";
+      localStorage.setItem("theme-pref", t);
+    }
+    (function () {
+      const saved = localStorage.getItem("theme-pref");
+      if (saved) { applyTheme(saved); return; }
+      const h = new Date().getHours();
+      applyTheme(h >= 6 && h < 18 ? "day" : "night");
+    })();
+    document.getElementById("themeToggle").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const now = document.documentElement.getAttribute("data-theme");
+      applyTheme(now === "day" ? "night" : "day");
+    });
+
+    /* ===== 即時時鐘 ===== */
+    const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const WEEKDAYS_TC = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    function tick() {
+      const now = new Date();
+      const h = pad(now.getHours());
+      const m = pad(now.getMinutes());
+      document.getElementById("clockTime").innerHTML =
+        h + '<span class="colon">:</span>' + m;
+      document.getElementById("clockWeekday").textContent =
+        WEEKDAYS[now.getDay()] + " · " + WEEKDAYS_TC[now.getDay()];
+      document.getElementById("clockDate").textContent =
+        pad(now.getMonth() + 1) + "." + pad(now.getDate());
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    /* ===== 背景音樂 ===== */
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("musicToggle");
+    const musicHint = document.getElementById("musicHint");
+    bgm.volume = 0.45; // 適中音量
+
+    // 從 localStorage 讀取使用者上次的設定（預設開）
+    let musicEnabled = localStorage.getItem("music-pref") !== "off";
+
+    function updateMusicBtn(playing) {
+      if (playing) {
+        musicBtn.classList.add("playing");
+        musicBtn.textContent = "♫";
+        musicBtn.title = "暫停背景音樂";
+      } else {
+        musicBtn.classList.remove("playing");
+        musicBtn.textContent = "♪";
+        musicBtn.title = "播放背景音樂";
+      }
+    }
+
+    function tryPlayMusic() {
+      if (!musicEnabled) return;
+      bgm.play().then(() => {
+        updateMusicBtn(true);
+        musicHint.classList.remove("show");
+      }).catch(() => {
+        // 瀏覽器擋自動播放，等待使用者互動
+      });
+    }
+
+    // 嘗試自動播放（多數瀏覽器會擋）
+    tryPlayMusic();
+
+    // 顯示提示，2 秒後若還沒播放就提示使用者
+    setTimeout(() => {
+      if (musicEnabled && bgm.paused) {
+        musicHint.classList.add("show");
+        setTimeout(() => musicHint.classList.remove("show"), 5000);
+      }
+    }, 1500);
+
+    // 任何點擊／觸碰／按鍵都觸發音樂播放（瀏覽器允許）
+    function userInteracted() {
+      if (musicEnabled && bgm.paused) {
+        bgm.play().then(() => updateMusicBtn(true)).catch(() => { });
+      }
+      musicHint.classList.remove("show");
+    }
+    ["click", "touchstart", "keydown"].forEach(evt => {
+      document.addEventListener(evt, userInteracted, { once: true, passive: true });
+    });
+
+    // 音樂按鈕：手動切換
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bgm.paused) {
+        musicEnabled = true;
+        bgm.play().then(() => updateMusicBtn(true)).catch(() => { });
+        localStorage.setItem("music-pref", "on");
+      } else {
+        bgm.pause();
+        musicEnabled = false;
+        updateMusicBtn(false);
+        localStorage.setItem("music-pref", "off");
+      }
+      musicHint.classList.remove("show");
+    });
+
+    // 跨頁同步：持續記錄播放位置
+    setInterval(() => {
+      if (!bgm.paused) sessionStorage.setItem("bgm-time", bgm.currentTime);
+    }, 1000);
+    window.addEventListener("beforeunload", () => {
+      sessionStorage.setItem("bgm-time", bgm.currentTime);
+    });
+
+    // 從 quiz 頁返回時：接續上次的播放位置
+    const savedTime = parseFloat(sessionStorage.getItem("bgm-time") || "0");
+    if (savedTime > 0) {
+      bgm.addEventListener("loadedmetadata", () => {
+        if (savedTime < bgm.duration) bgm.currentTime = savedTime;
+      }, { once: true });
+    }
+
+    // 點擊「開始測驗」前：立即存音樂位置（確保 quiz 頁能精準接續）
+    document.getElementById("ctaQuiz").addEventListener("click", () => {
+      sessionStorage.setItem("bgm-time", bgm.currentTime);
+      sessionStorage.setItem("bgm-was-playing", bgm.paused ? "0" : "1");
+    });
+  </script>
+
+</body>
+
+</html>

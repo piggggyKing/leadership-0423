@@ -1,0 +1,439 @@
+:root {
+  --serif: "Noto Serif TC", serif;
+  --sans: "Noto Sans TC", -apple-system, sans-serif;
+  --display: "Cormorant Garamond", "Noto Serif TC", serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+:root[data-theme="day"] {
+  --bg-1: #f5efe4;
+  --bg-2: #ebe2d0;
+  --paper: #fdfaf3;
+  --ink: #25221d;
+  --ink-soft: #5b554a;
+  --ink-mute: #8a8273;
+  --line: #d8cdb6;
+  --accent: #6f8b65;
+  --shadow: 0 30px 80px -30px rgba(60, 45, 20, 0.25);
+  --orb: radial-gradient(circle at 30% 30%, #fff7e0, #f1c97a 40%, #c98c3a 75%);
+  --grain: 0.35;
+}
+:root[data-theme="night"] {
+  --bg-1: #0d1326;
+  --bg-2: #161e3a;
+  --paper: #1a2240;
+  --ink: #ece6d4;
+  --ink-soft: #b9b3a3;
+  --ink-mute: #7a7669;
+  --line: #2c3658;
+  --accent: #c9a961;
+  --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6);
+  --orb: radial-gradient(circle at 30% 30%, #fff8e0, #ece4c8 35%, #c9a961 75%);
+  --grain: 0.55;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg-1);
+  line-height: 1.7;
+  min-height: 100vh;
+  position: relative;
+  transition:
+    background 0.9s var(--ease),
+    color 0.9s var(--ease);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 80% 0%, var(--bg-2), transparent 55%),
+    radial-gradient(ellipse at 20% 100%, var(--bg-2), transparent 50%),
+    var(--bg-1);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .15 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+}
+:root[data-theme="night"] body::after {
+  mix-blend-mode: screen;
+  opacity: 0.25;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(6px, -8px);
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== 左上：社團名 ===== */
+.brand {
+  position: fixed;
+  top: 1.5rem;
+  left: 1.5rem;
+  z-index: 10;
+  font-family: var(--serif);
+  font-size: 0.8rem;
+  letter-spacing: 0.35em;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  animation: fadeUp 1s var(--ease) 0.3s both;
+}
+.brand .dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin: 0 0.7em;
+  vertical-align: middle;
+}
+
+/* ===== 右上：日期時間 ===== */
+.clock {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 10;
+  text-align: right;
+  line-height: 1;
+  animation: fadeUp 1s var(--ease) 0.5s both;
+}
+.clock .time {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.clock .time .colon {
+  color: var(--accent);
+  margin: 0 0.05em;
+  animation: blink 1.6s ease-in-out infinite;
+}
+.clock .meta {
+  margin-top: 0.5rem;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+}
+.clock .meta .sep {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin: 0 0.6em;
+  vertical-align: middle;
+}
+
+/* ===== 主畫面 ===== */
+.stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 6rem 1.5rem 6rem;
+  text-align: center;
+  position: relative;
+}
+.inner {
+  max-width: 600px;
+  width: 100%;
+  animation: fadeUp 1s var(--ease) both;
+}
+.orb {
+  width: 110px;
+  height: 110px;
+  margin: 0 auto 2.5rem;
+  border-radius: 50%;
+  background: var(--orb);
+  box-shadow:
+    0 0 80px -10px var(--accent),
+    inset -8px -8px 30px rgba(0, 0, 0, 0.15);
+  animation:
+    breathe 6s ease-in-out infinite,
+    drift 14s ease-in-out infinite;
+}
+:root[data-theme="day"] .orb {
+  box-shadow:
+    0 0 60px -15px #e6b46b,
+    inset -8px -8px 30px rgba(120, 80, 30, 0.18);
+}
+
+.eyebrow {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 0.9rem;
+  letter-spacing: 0.35em;
+  color: var(--accent);
+  margin-bottom: 1.2rem;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.subtitle {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--ink-mute);
+  margin-top: 0.8rem;
+  letter-spacing: 0.15em;
+}
+.divider {
+  width: 50px;
+  height: 1px;
+  background: var(--ink-mute);
+  margin: 2.2rem auto;
+  opacity: 0.4;
+}
+.lead {
+  font-size: 1rem;
+  color: var(--ink-soft);
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.85;
+}
+.lead strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 3rem;
+  padding: 1.05rem 2.4rem;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 999px;
+  font-family: var(--serif);
+  font-size: 1rem;
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  transition: all 0.4s var(--ease);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+}
+:root[data-theme="night"] .cta {
+  background: var(--accent);
+  color: #0d1326;
+}
+.cta:hover {
+  transform: translateY(-3px);
+  letter-spacing: 0.3em;
+}
+.cta .arrow {
+  transition: transform 0.4s var(--ease);
+}
+.cta:hover .arrow {
+  transform: translateX(4px);
+}
+
+.footer {
+  margin-top: 3rem;
+  font-family: var(--display);
+  font-style: italic;
+  color: var(--ink-mute);
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+}
+
+/* ===== 右下：音樂 + 主題控制 ===== */
+.controls {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 10;
+  display: flex;
+  gap: 0.6rem;
+  animation: fadeUp 1s var(--ease) 0.8s both;
+}
+.ctrl {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.35s var(--ease);
+  font-size: 1rem;
+  position: relative;
+}
+.ctrl:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+.ctrl.playing {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.ctrl.playing::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0.4;
+  animation: breathe 3s ease-in-out infinite;
+}
+
+/* 音樂提示氣泡 */
+.music-hint {
+  position: fixed;
+  bottom: 4.5rem;
+  right: 1.5rem;
+  z-index: 9;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.4s var(--ease),
+    transform 0.4s var(--ease);
+  pointer-events: none;
+  white-space: nowrap;
+}
+:root[data-theme="night"] .music-hint {
+  background: var(--accent);
+  color: #0d1326;
+}
+.music-hint.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.music-hint::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  right: 16px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+@media (max-width: 600px) {
+  .brand {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    top: 1.1rem;
+    left: 1.1rem;
+  }
+  .clock {
+    top: 1.1rem;
+    right: 1.1rem;
+  }
+  .clock .time {
+    font-size: 1.4rem;
+  }
+  .clock .meta {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    margin-top: 0.4rem;
+  }
+  .orb {
+    width: 90px;
+    height: 90px;
+    margin-bottom: 2rem;
+  }
+  .stage {
+    padding: 5rem 1.2rem 5rem;
+  }
+  .cta {
+    padding: 0.95rem 2rem;
+    letter-spacing: 0.2em;
+  }
+  .controls {
+    bottom: 1.1rem;
+    right: 1.1rem;
+  }
+  .ctrl {
+    width: 38px;
+    height: 38px;
+  }
+  .music-hint {
+    bottom: 4rem;
+    right: 1.1rem;
+    font-size: 0.75rem;
+  }
+}

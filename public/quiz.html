@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自我覺察前測 ｜ 找到生命真正的主人</title>
+  <meta name="description" content="自我覺察能力檢測 — 交大領袖社" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="./css/quiz.css">
+</head>
+
+<body>
+
+  <div class="stage">
+
+    <!-- 右上：日期時間 -->
+    <div class="clock" id="clock">
+      <div class="time" id="clockTime">--<span class="colon">:</span>--</div>
+      <div class="meta">
+        <span id="clockWeekday">---</span>
+        <span class="sep"></span>
+        <span id="clockDate">--.--</span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <a href="index.html" class="brand"><span class="back">←</span>回首頁<span class="dot"></span>NYCU LEADERSHIP</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="切換主題">
+        <span id="themeIcon">☀</span>
+        <span id="themeText">DAY</span>
+      </button>
+    </header>
+
+    <section class="screen active" id="screen-intro">
+      <div class="intro">
+        <div class="orb" aria-hidden="true"></div>
+        <div class="eyebrow">A QUIET QUESTIONNAIRE</div>
+        <h1 class="title">自我覺察小測驗</h1>
+        <div class="subtitle-en">— self awareness check —</div>
+        <div class="divider"></div>
+        <p class="lead">
+          本測驗共 <strong>5 題</strong>，沒有標準答案，<br />
+          請依「最符合你平常狀況」作答。<br /><br />
+          準備好後，我們開始。
+        </p>
+        <p class="hint">約需 2 分鐘 · 完成後將顯示你的覺察階段</p>
+        <button class="cta" onclick="startQuiz()">
+          開始作答
+          <span class="arrow">→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-quiz">
+      <div class="quiz">
+        <div class="progress">
+          <div class="progress-text"><span class="current" id="qNum">1</span>/ 5</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width:20%"></div>
+          </div>
+          <button class="back-btn hidden" id="backBtn" type="button">
+            <span class="arrow">←</span>上一題
+          </button>
+        </div>
+        <h2 class="question" id="questionText"></h2>
+        <div class="options" id="optionsBox"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-result">
+      <div class="result">
+        <div class="result-eyebrow">YOUR RESULT</div>
+        <div class="score-circle">
+          <div class="score-num" id="scoreNum">0</div>
+          <div class="score-label">/ 20</div>
+        </div>
+        <h2 class="level-name" id="levelName"></h2>
+        <div class="level-en" id="levelEn"></div>
+
+        <div class="result-card" id="resultCard"></div>
+
+        <div class="event-card">
+          <div class="event-eyebrow">— 邀請你來社課 —</div>
+          <div class="event-grid">
+            <div>
+              <div class="label">DATE</div>
+              <div class="value">4 / 23<br>週四</div>
+            </div>
+            <div>
+              <div class="label">TIME</div>
+              <div class="value">19:00 – 21:30<br><span style="font-size:.8rem;color:var(--ink-mute);">18:50 開放報到</span>
+              </div>
+            </div>
+            <div>
+              <div class="label">VENUE</div>
+              <div class="value">活動中心<br>429A</div>
+            </div>
+          </div>
+          <div class="event-footer">
+            交大領袖社　歡迎您
+            <div class="small">NYCU LEADERSHIP CLUB</div>
+          </div>
+        </div>
+
+        <button class="restart" onclick="restart()">↻ 重新作答</button>
+      </div>
+    </section>
+
+    <div class="footer">青青草原 · 藍天白雲</div>
+
+  </div>
+
+  <!-- 右下：控制按鈕（音樂 + 主題） -->
+  <div class="music-hint" id="musicHint">點任意處開啟背景音樂 ♪</div>
+  <div class="controls">
+    <button class="ctrl" id="musicToggle" title="播放/暫停背景音樂" aria-label="背景音樂">♪</button>
+    <button class="ctrl" id="themeToggle2" title="切換白天/夜晚" aria-label="切換主題">☀</button>
+  </div>
+
+  <!-- 背景音樂 -->
+  <audio id="bgm" loop preload="auto">
+    <source src="bgm.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Firebase (modular SDK) -->
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // 🔴 YOUR CONFIG HERE
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGCm0Amzwqh0LCSayNLvLtWEm7Z-Y7s1Q",
+      authDomain: "leadership-0423.firebaseapp.com",
+      projectId: "leadership-0423",
+      storageBucket: "leadership-0423.firebasestorage.app",
+      messagingSenderId: "999035511193",
+      appId: "1:999035511193:web:13a331cc65d04b07c5b308"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Make db globally accessible
+    window.db = db;
+    window.addDoc = addDoc;
+    window.collection = collection;
+    window.serverTimestamp = serverTimestamp;
+  </script>
+
+  <script>
+    let username = localStorage.getItem("quiz-username") || "";
+
+    function askUsername() {
+      if (!username) {
+        username = prompt("請輸入你的名字（可匿名）") || "anonymous";
+        localStorage.setItem("quiz-username", username);
+      }
+    }
+
+    const QUESTIONS = [
+      {
+        q: "你平常會不會主動觀察自己？",
+        options: [
+          "我習慣順著當下直覺或別人的安排",
+          "人生的大轉折時，就會去主動檢視",
+          "我每天會刻意留時間，讓自己沉澱放空",
+          "走路吃飯的時候，我也會關照自己的身心"
+        ]
+      },
+      {
+        q: "當你感覺到自己的情緒起伏（如焦慮、生氣）時，你會：",
+        options: [
+          "雖然覺得有點不舒服，但想不到為什麼，所以就先轉移注意力",
+          "我隱約可以察覺情緒波動，但無法分辨那是什麼情緒",
+          "我能清楚辨識自己當下的情緒",
+          "我不僅能清楚知道我的感受，更能進一步找出原因"
+        ]
+      },
+      {
+        q: "當你壓力很大時，會有何者反應？",
+        options: [
+          "我平常不會特別留意身心變化，想趕快把事情做完～",
+          "我會感覺到明顯的疲憊感或逃避的心情，但不知道怎麼辦",
+          "當我發現自己有壓力的時候，我會先暫停一下，試著找到壓力來源",
+          "我可以提前察覺自己的身心變化，在壓力產生之前，及時做出調整，維持高能量"
+        ]
+      },
+      {
+        q: "當你在學業上感到壓力時，你通常會：",
+        options: [
+          "我會覺得壓力很大，不知道怎麼辦，很想滑手機。",
+          "我知道我壓力很大，但我不知道為什麼。",
+          "我知道壓力源是來自於哪裡，但不一定知道怎麼解開。",
+          "我不僅可以知道壓力源，也可以在發現後有意識的讓自己放鬆。"
+        ]
+      },
+      {
+        q: "當你察覺身體狀態不太好時，你通常會：",
+        options: [
+          "因為實在太忙了，所以我習慣先把眼前的事情忙完。",
+          "儘管有時候身體會不舒服，但我認為是單純的生理疲勞。",
+          "我會先停下手邊的工作好好休息，並思考近期的壓力來源。",
+          "我不僅能找到疲憊的原因，也能有效的調整腳步，時刻保持最佳狀態。"
+        ]
+      }
+    ];
+
+    const RESULTS = [
+      {
+        min: 1, max: 6,
+        name: "自我覺察萌芽期",
+        en: "The Awakening Seed · 1–6 分",
+        html: `
+      <h3>關於你</h3>
+      <p>你不是不敏感，而是<strong>太習慣把感受壓住</strong>。可能從小就學會先配合環境、先完成任務、先當一個「沒問題的人」。久了之後，注意力自然向外，內在反而變成模糊背景。</p>
+      <p>你的人生很容易被兩種力量牽動：</p>
+      <ol>
+        <li><strong>失控的身體</strong>累了卻沒休息，餓了沒發現，睡不好還硬撐。身體在承受，但你只感受到「效率下降」。</li>
+        <li><strong>突如其來的情緒</strong>你不是沒情緒，而是情緒常以拖延、煩躁、注意力渙散、突然爆掉的形式出現。</li>
+      </ol>
+      <h3>給你的提醒</h3>
+      <p>現在的你，最需要的不是「分析」而是「<strong>停下來</strong>」，重新感覺呼吸，讓自己放鬆，讓你第一次活在當下，感受「我在做喜歡的事」和「我被事情推著走」的差別。</p>
+    `
+      },
+      {
+        min: 7, max: 14,
+        name: "自我覺察探索期",
+        en: "The Inner Explorer · 7–14 分",
+        html: `
+      <h3>關於你</h3>
+      <p>你的覺察開始浮現，但還沒有整合；正在從<strong>粗糙的感受，走向清楚的辨識</strong>。不過其實，雖然理解了，卻可能還沒把情緒放下；雖然認知到自己有這個情緒，卻還不知道怎麼轉化。</p>
+      <h3>給你的提醒</h3>
+      <p>現在的你，最需要的是可以<strong>讓自己靜下來</strong>。透過腹式呼吸，你能啟動副交感神經，讓自己冷靜下來；此外，當精神集中以後，妄念就會消失，意識就不受自律神經的影響，因為專注時的力量比自律神經強，它就被你控制了。</p>
+      <p>歡迎你來到社課，<strong>透過禪定，戰勝自己</strong>，進而讓能量管理、時間管理、壓力管理得到質的蛻變，成為真正的領袖！</p>
+    `
+      },
+      {
+        min: 15, max: 17,
+        name: "自我覺察實踐者",
+        en: "The Practitioner · 15–17 分",
+        html: `
+      <h3>關於你</h3>
+      <p>這個階段的人，通常已經跨過「不知道自己怎麼了」的階段，進入「<strong>知道了，但改不動</strong>」的階段。這代表你的覺察，已經從身體與情緒，開始往更深的潛意識走。你會發現真正影響你的，是你一直以來的信念、價值觀，或者家庭。</p>
+      <h3>給你的提醒</h3>
+      <p>現在的你，最需要的是<strong>高品質的禪定，清淨意識</strong>。</p>
+      <p>意識的第一層，就是眼、耳、鼻、舌、身、意的<strong>感官意識</strong>。第二層是<strong>記憶意識</strong>，比如有些人對好壞很敏感，人我利害關係都會記下來，牢記別人罵自己的話，伺機報復，這樣不對。我們修行，就是希望把負面的記憶意識趕緊清掉，讓記憶意識都是正面的，這麼一來，「心」就清淨多了。</p>
+      <p>第三層就是<strong>潛意識</strong>。現在意識存在的時候，不可能到潛在意識，一定要經過禪定，才能夠到達潛在意識，讓它清淨。</p>
+    `
+      },
+      {
+        min: 18, max: 20,
+        name: "自我覺察成熟者",
+        en: "The Mature Soul · 18–20 分",
+        html: `
+      <h3>關於你</h3>
+      <p>高分不代表終點。這個階段真正的課題，已經不是「會不會覺察」，而是<strong>你必須保持清楚、持續成長和撐住研究或社團的壓力</strong>。</p>
+      <h3>給你的提醒</h3>
+      <p>現在的你，最需要的是<strong>維持高能量的方法</strong>。</p>
+      <p>歡迎你一起來到這堂社課，從禪定當中體會靈性如同<strong>「青青草原，藍天白雲」</strong>般的自在與安詳，體驗從內在油然而生的歡喜與自在，找到生命真正的主人。</p>
+    `
+      }
+    ];
+
+    let answers = []; let current = 0;
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const icon = document.getElementById("themeIcon");
+      const text = document.getElementById("themeText");
+      if (theme === "day") { icon.textContent = "☀"; text.textContent = "DAY"; }
+      else { icon.textContent = "☾"; text.textContent = "NIGHT"; }
+      localStorage.setItem("theme-pref", theme);
+    }
+    function autoTheme() {
+      const saved = localStorage.getItem("theme-pref");
+      if (saved) { applyTheme(saved); return; }
+      const h = new Date().getHours();
+      applyTheme(h >= 6 && h < 18 ? "day" : "night");
+    }
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const now = document.documentElement.getAttribute("data-theme");
+      applyTheme(now === "day" ? "night" : "day");
+    });
+    autoTheme();
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const el = document.getElementById(id);
+      el.classList.add("active");
+      el.style.animation = "none"; el.offsetHeight; el.style.animation = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function startQuiz() {
+      askUsername();
+      answers = [];
+      current = 0;
+      renderQuestion();
+      showScreen("screen-quiz");
+    }
+    function renderQuestion() {
+      const q = QUESTIONS[current];
+      document.getElementById("qNum").textContent = current + 1;
+      document.getElementById("progressFill").style.width = ((current + 1) / QUESTIONS.length * 100) + "%";
+
+      // 第一題隱藏返回按鈕，其他題顯示
+      const backBtn = document.getElementById("backBtn");
+      if (current === 0) backBtn.classList.add("hidden");
+      else backBtn.classList.remove("hidden");
+
+      const qEl = document.getElementById("questionText");
+      qEl.textContent = q.q;
+      qEl.style.animation = "none"; qEl.offsetHeight; qEl.style.animation = "";
+      const box = document.getElementById("optionsBox");
+      box.innerHTML = "";
+      const labels = ["a", "b", "c", "d"];
+      q.options.forEach((text, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerHTML = `<span class="label">${labels[i]}.</span><span class="text">${text}</span>`;
+        btn.addEventListener("click", () => selectAnswer(i + 1));
+        box.appendChild(btn);
+      });
+    }
+    function selectAnswer(score) {
+      answers.push(score); current++;
+      if (current < QUESTIONS.length) renderQuestion();
+      else showResult();
+    }
+    function goBack() {
+      if (current <= 0) return;
+      answers.pop();        // 把上一題的答案移除
+      current--;
+      renderQuestion();
+    }
+    // 綁定返回按鈕
+    document.getElementById("backBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      goBack();
+    });
+    async function showResult() {
+      const total = answers.reduce((a, b) => a + b, 0);
+      const result = RESULTS.find(r => total >= r.min && total <= r.max) || RESULTS[0];
+
+      // ===== UI (unchanged) =====
+      const numEl = document.getElementById("scoreNum");
+      let n = 0;
+      const step = Math.max(1, Math.floor(total / 20));
+      const timer = setInterval(() => {
+        n = Math.min(n + step, total);
+        numEl.textContent = n;
+        if (n >= total) clearInterval(timer);
+      }, 40);
+
+      document.getElementById("levelName").textContent = result.name;
+      document.getElementById("levelEn").textContent = result.en;
+      document.getElementById("resultCard").innerHTML = result.html;
+
+      showScreen("screen-result");
+
+      // ===== 🔥 FIRESTORE SAVE =====
+      try {
+        await addDoc(collection(window.db, "quiz_results"), {
+          name: username,
+          score: total,
+          answers: answers,
+          level: result.name,
+          createdAt: serverTimestamp()
+        });
+        console.log("Saved to Firestore");
+      } catch (e) {
+        console.error("Firestore error:", e);
+      }
+    }
+    function restart() {
+      answers = []; current = 0;
+      showScreen("screen-intro");
+    }
+
+    // 從首頁帶 ?start=1 進來，自動開始作答
+    if (new URLSearchParams(location.search).get("start") === "1") {
+      setTimeout(() => startQuiz(), 400);
+    }
+
+    /* ===== 時鐘 ===== */
+    const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const WEEKDAYS_TC = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    function tick() {
+      const now = new Date();
+      document.getElementById("clockTime").innerHTML =
+        pad(now.getHours()) + '<span class="colon">:</span>' + pad(now.getMinutes());
+      document.getElementById("clockWeekday").textContent =
+        WEEKDAYS[now.getDay()] + " · " + WEEKDAYS_TC[now.getDay()];
+      document.getElementById("clockDate").textContent =
+        pad(now.getMonth() + 1) + "." + pad(now.getDate());
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    /* ===== 右下主題按鈕（與右上時鐘並存） ===== */
+    document.getElementById("themeToggle2").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const now = document.documentElement.getAttribute("data-theme");
+      const next = now === "day" ? "night" : "day";
+      applyTheme(next);
+      document.getElementById("themeToggle2").textContent = next === "day" ? "☀" : "☾";
+    });
+    // 初始化右下主題按鈕的圖示
+    (function () {
+      const t = document.documentElement.getAttribute("data-theme");
+      document.getElementById("themeToggle2").textContent = t === "day" ? "☀" : "☾";
+    })();
+
+    /* ===== 背景音樂（與首頁無縫接續） ===== */
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("musicToggle");
+    const musicHint = document.getElementById("musicHint");
+    bgm.volume = 0.45;
+
+    let musicEnabled = localStorage.getItem("music-pref") !== "off";
+
+    // 從 sessionStorage 讀取上一頁播到哪裡，跳到該位置
+    const savedTime = parseFloat(sessionStorage.getItem("bgm-time") || "0");
+    function seekToSaved() {
+      if (savedTime > 0 && isFinite(bgm.duration) && savedTime < bgm.duration) {
+        try { bgm.currentTime = savedTime; } catch (e) { }
+      }
+    }
+    if (bgm.readyState >= 1) seekToSaved();
+    else bgm.addEventListener("loadedmetadata", seekToSaved, { once: true });
+
+    function updateMusicBtn(playing) {
+      if (playing) { musicBtn.classList.add("playing"); musicBtn.textContent = "♫"; }
+      else { musicBtn.classList.remove("playing"); musicBtn.textContent = "♪"; }
+    }
+
+    function tryPlay() {
+      if (!musicEnabled) { updateMusicBtn(false); return; }
+      bgm.play().then(() => {
+        updateMusicBtn(true);
+        musicHint.classList.remove("show");
+      }).catch(() => {
+        // 被瀏覽器擋下，等使用者互動
+      });
+    }
+    // 嘗試播放（多試幾次，因為從首頁帶過來剛互動過，通常會通過）
+    tryPlay();
+    setTimeout(tryPlay, 300);
+    setTimeout(tryPlay, 800);
+
+    // 1.5 秒後若還在暫停，顯示提示
+    setTimeout(() => {
+      if (musicEnabled && bgm.paused) {
+        musicHint.classList.add("show");
+        setTimeout(() => musicHint.classList.remove("show"), 5000);
+      }
+    }, 1500);
+
+    // 任何使用者互動都嘗試播放
+    function userInteracted() {
+      if (musicEnabled && bgm.paused) {
+        bgm.play().then(() => updateMusicBtn(true)).catch(() => { });
+      }
+      musicHint.classList.remove("show");
+    }
+    ["click", "touchstart", "keydown"].forEach(evt => {
+      document.addEventListener(evt, userInteracted, { passive: true });
+    });
+
+    // 手動切換音樂
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (bgm.paused) {
+        musicEnabled = true;
+        bgm.play().then(() => updateMusicBtn(true)).catch(() => { });
+        localStorage.setItem("music-pref", "on");
+      } else {
+        bgm.pause();
+        musicEnabled = false;
+        updateMusicBtn(false);
+        localStorage.setItem("music-pref", "off");
+      }
+      musicHint.classList.remove("show");
+    });
+
+    // 持續記錄播放位置
+    setInterval(() => {
+      if (!bgm.paused) sessionStorage.setItem("bgm-time", bgm.currentTime);
+    }, 1000);
+    window.addEventListener("beforeunload", () => {
+      sessionStorage.setItem("bgm-time", bgm.currentTime);
+    });
+  </script>
+
+</body>
+
+</html>
